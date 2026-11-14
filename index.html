@@ -9,6 +9,14 @@
   <link href="/static/css/index.css" rel="stylesheet" />
 
   <title>Homepage | Ehsan Kian</title>
+
+  <script>
+    (function () {
+      var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = t;
+      document.documentElement.setAttribute("data-bs-theme", t);
+    })();
+  </script>
 </head>
 
 <body>
@@ -28,6 +36,9 @@
             <a class="nav-link" href="index.html">Home</a>
             <a class="nav-link" href="codm.html">Codm</a>
             <a class="nav-link" href="index.html#games">Games</a>
+            <button type="button" class="nav-link theme-toggle" id="themeToggle" aria-label="Toggle theme">
+              <i class="fa-solid fa-moon" aria-hidden="true"></i>
+            </button>
           </div>
         </div>
       </div>
@@ -60,7 +71,7 @@
 
           <div class="col-lg-6 order-first order-lg-last">
             <div class="hero-media">
-              <img src="/static/images/codm-characters.jpg" alt="Call of Duty Mobile character roster"
+              <img src="/static/images/codm-characters.webp" alt="Call of Duty Mobile character roster"
                 class="img-fluid">
             </div>
           </div>
@@ -95,6 +106,7 @@
   </footer>
 
   <script src="/static/js/bootstrap.bundle.js" defer></script>
+  <script src="/static/js/theme.js" defer></script>
 </body>
 
 </html>

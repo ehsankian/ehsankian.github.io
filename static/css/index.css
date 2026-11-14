@@ -2,19 +2,52 @@
    Design tokens
 --------------------------------------------------------------------------- */
 :root {
-  --bg: #0a0e1a;
-  --bg-soft: #111729;
-  --surface: rgba(255, 255, 255, 0.04);
-  --surface-strong: #121a2e;
-  --border: rgba(255, 255, 255, 0.09);
-  --text: #e8ebf3;
-  --muted: #8c95a9;
+  /* Light (default) */
+  --bg: #f5f6f9;
+  --bg-soft: #ffffff;
+  --surface: rgba(15, 23, 42, 0.03);
+  --surface-strong: #eceef3;
+  --border: rgba(15, 23, 42, 0.12);
+  --text: #161a26;
+  --muted: #5d6578;
   --accent: #ff7a1a;
-  --accent-2: #ffb347;
-  --accent-glow: rgba(255, 122, 26, 0.35);
+  --accent-2: #e8650b;
+  --accent-glow: rgba(255, 122, 26, 0.3);
+  --nav-bg: rgba(245, 246, 249, 0.85);
+  --glow-a: rgba(255, 122, 26, 0.16);
+  --glow-b: rgba(80, 120, 255, 0.1);
+  --hl-bg: rgba(255, 122, 26, 0.12);
+  --hl-bg-2: rgba(255, 179, 71, 0.04);
+  --hl-shadow: rgba(255, 122, 26, 0.12);
+  --hero-from: #161a26;
+  --o-mark: #2f6fd6;
   --font:
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
+  color-scheme: light;
+}
+
+/* Dark: Graphite & Teal */
+[data-theme="dark"] {
+  --bg: #0f1012;
+  --bg-soft: #17181c;
+  --surface: rgba(255, 255, 255, 0.03);
+  --surface-strong: #1f2127;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #ececf0;
+  --muted: #9b9fab;
+  --accent: #2dd4bf;
+  --accent-2: #7ee8da;
+  --accent-glow: rgba(45, 212, 191, 0.25);
+  --nav-bg: rgba(15, 16, 18, 0.8);
+  --glow-a: rgba(45, 212, 191, 0.14);
+  --glow-b: rgba(129, 140, 248, 0.08);
+  --hl-bg: rgba(45, 212, 191, 0.12);
+  --hl-bg-2: rgba(45, 212, 191, 0.03);
+  --hl-shadow: rgba(0, 0, 0, 0.35);
+  --hero-from: #ffffff;
+  --o-mark: #93b4ff;
+  color-scheme: dark;
 }
 
 /* ---------------------------------------------------------------------------
@@ -55,7 +88,7 @@ main {
   top: 0;
   z-index: 1030;
   padding: 0.75rem 0;
-  background: rgba(10, 14, 26, 0.75);
+  background: var(--nav-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -94,7 +127,7 @@ main {
   background: var(--surface);
 }
 
-.site-nav .navbar-toggler-icon {
+[data-theme="dark"] .site-nav .navbar-toggler-icon {
   filter: invert(1);
 }
 
@@ -150,16 +183,8 @@ main {
   display: flex;
   align-items: center;
   background:
-    radial-gradient(
-      circle at 15% 20%,
-      rgba(255, 122, 26, 0.22),
-      transparent 40%
-    ),
-    radial-gradient(
-      circle at 85% 80%,
-      rgba(80, 120, 255, 0.16),
-      transparent 45%
-    ),
+    radial-gradient(circle at 15% 20%, var(--glow-a), transparent 40%),
+    radial-gradient(circle at 85% 80%, var(--glow-b), transparent 45%),
     var(--bg);
 }
 
@@ -186,7 +211,7 @@ main {
   color: transparent;
   background: linear-gradient(
     120deg,
-    #ffffff 30%,
+    var(--hero-from) 30%,
     var(--accent-2) 70%,
     var(--accent)
   );
@@ -342,4 +367,9 @@ main {
 .game-card:focus-visible,
 .game-card:active {
   text-decoration: none;
+}
+
+.theme-toggle {
+  background: none;
+  border: 0;
 }

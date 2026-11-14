@@ -10,6 +10,14 @@
     <link rel="stylesheet" href="/static/css/codm.css">
 
     <title>Lucky Draw Calculator | Ehsan Kian</title>
+
+    <script>
+        (function () {
+            var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            document.documentElement.dataset.theme = t;
+            document.documentElement.setAttribute("data-bs-theme", t);
+        })();
+    </script>
 </head>
 
 <body>
@@ -30,6 +38,9 @@
                         <a class="nav-link" href="index.html">Home</a>
                         <a class="nav-link" href="codm.html">Codm</a>
                         <a class="nav-link" href="index.html#games">Games</a>
+                        <button type="button" class="nav-link theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                            <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -173,6 +184,7 @@
 
     <script src="/static/js/bootstrap.bundle.js" defer></script>
     <script src="/static/js/codm.js" defer></script>
+    <script src="/static/js/theme.js" defer></script>
 </body>
 
 </html>
