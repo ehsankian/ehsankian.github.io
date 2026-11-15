@@ -10,5 +10,6 @@
   "home.gamesTitle": "Games",
   "home.gamesSub": "Pick a game to play.",
   "home.ttt.desc": "Play with a friend or against the computer on three difficulty levels.",
-  "home.play": "Play"
+  "home.play": "Play",
+  "home.othello.desc": "Flip your opponent's discs by surrounding them. Play with a friend or against the computer."
 }

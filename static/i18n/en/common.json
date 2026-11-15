@@ -7,6 +7,8 @@
   "theme.toggle": "Toggle theme",
   "lang.toggle": "Switch language",
   "common.choose": "Choose...",
-  "footer.codm": "Codm Lucky Draw Calculator",
-  "footer.ttt": "Tic Tac Toe"
+  "footer.index": "",
+  "footer.codm": "Call of Duty Mobile",
+  "footer.ttt": "Tic Tac Toe",
+  "footer.othello": "Othello"
 }
