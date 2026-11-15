@@ -1,9 +1,11 @@
 /**
  * Tic Tac Toe
  * Modes: two players, or player (X) vs AI (O) with easy / medium / hard levels.
- * In AI mode, wins / losses / draws are counted for the current page session.
+ * Status text is stored as a translation key so it updates on language change.
  */
 (() => {
+  const { t, fmt } = window.i18n;
+
   const HUMAN = "X";
   const AI = "O";
   const AI_DELAY_MS = 400;
@@ -18,9 +20,7 @@
     [2, 4, 6], // diagonals
   ];
 
-  // -------------------------------------------------------------------------
   // DOM references
-  // -------------------------------------------------------------------------
   const boardEl = document.getElementById("board");
   const statusEl = document.getElementById("status");
   const restartBtn = document.getElementById("restart");
@@ -32,32 +32,28 @@
   const modeButtons = document.querySelectorAll("[data-mode]");
   const levelButtons = document.querySelectorAll("[data-level]");
 
-  // -------------------------------------------------------------------------
   // State
-  // -------------------------------------------------------------------------
-  let board = []; // 9 entries: "X", "O" or null
-  let current = HUMAN; // whose turn it is
+  let board = [];
+  let current = HUMAN;
   let gameOver = false;
   let mode = "pvp"; // "pvp" | "ai"
   let level = "medium"; // "easy" | "medium" | "hard"
   let aiTimer = null;
   let stats = { wins: 0, losses: 0, draws: 0 }; // AI mode only, session only
+  let statusKey = "status.turn";
+  let statusVars = {};
 
   // Build the 9 cells once
   const cells = Array.from({ length: 9 }, (_, i) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "ttt-cell";
-    btn.setAttribute("aria-label", `Cell ${i + 1}`);
     btn.addEventListener("click", () => onCellClick(i));
     boardEl.appendChild(btn);
     return btn;
   });
 
-  // -------------------------------------------------------------------------
   // Board helpers
-  // -------------------------------------------------------------------------
-
   /** Returns { player, line } if someone has three in a row, otherwise null. */
   function getWinner(b) {
     for (const line of LINES) {
@@ -72,10 +68,7 @@
   const emptyIndexes = (b) => b.flatMap((v, i) => (v === null ? [i] : []));
   const randomOf = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  // -------------------------------------------------------------------------
   // AI
-  // -------------------------------------------------------------------------
-
   /** Returns a cell that completes three for `player`, or null. */
   function findWinningMove(b, player) {
     for (const i of emptyIndexes(b)) {
@@ -122,7 +115,6 @@
     const empty = emptyIndexes(board);
     if (level === "easy") return randomOf(empty);
     if (level === "medium") {
-      // Take a win, block the opponent's win, otherwise play randomly.
       return (
         findWinningMove(board, AI) ??
         findWinningMove(board, HUMAN) ??
@@ -132,10 +124,7 @@
     return bestMove(board); // hard: never loses
   }
 
-  // -------------------------------------------------------------------------
-  // Game flow
-  // -------------------------------------------------------------------------
-
+  // Rendering
   function render() {
     cells.forEach((btn, i) => {
       const mark = board[i];
@@ -143,21 +132,34 @@
       btn.disabled = gameOver;
       btn.classList.toggle("x", mark === "X");
       btn.classList.toggle("o", mark === "O");
+      btn.setAttribute("aria-label", t("ttt.cell", { n: fmt(i + 1) }));
     });
   }
 
-  function describeTurn() {
-    if (mode === "pvp") return `Player ${current}'s turn`;
-    return current === HUMAN ? "Your turn (X)" : "Computer is thinking...";
+  function renderStatus() {
+    statusEl.textContent = t(statusKey, statusVars);
   }
 
-  function endMessage(winner) {
-    if (winner === null) return "It's a draw.";
-    if (mode === "pvp") return `Player ${winner} wins!`;
-    return winner === HUMAN ? "You win!" : "Computer wins!";
+  function setStatus(key, vars = {}) {
+    statusKey = key;
+    statusVars = vars;
+    renderStatus();
   }
 
-  /** Updates the AI win / loss / draw counters. Does nothing outside AI mode. */
+  function turnStatus() {
+    if (mode === "pvp") return ["status.turn", { p: current }];
+    return current === HUMAN
+      ? ["status.yourTurn", {}]
+      : ["status.thinking", {}];
+  }
+
+  function endStatus(winner) {
+    if (winner === null) return ["status.draw", {}];
+    if (mode === "pvp") return ["status.pvpWin", { p: winner }];
+    return winner === HUMAN ? ["status.youWin", {}] : ["status.cpuWin", {}];
+  }
+
+  /** Updates AI win / loss / draw counters. Does nothing outside AI mode. */
   function recordResult(winner) {
     if (mode !== "ai") return;
     if (winner === HUMAN) stats.wins += 1;
@@ -167,12 +169,13 @@
   }
 
   function renderStats() {
-    winsEl.textContent = stats.wins;
-    lossesEl.textContent = stats.losses;
-    drawsEl.textContent = stats.draws;
+    winsEl.textContent = fmt(stats.wins);
+    lossesEl.textContent = fmt(stats.losses);
+    drawsEl.textContent = fmt(stats.draws);
     statsEl.hidden = mode !== "ai";
   }
 
+  // Game flow
   /** Applies `player`'s move on cell `i` and advances the game. */
   function place(i, player) {
     board[i] = player;
@@ -182,19 +185,20 @@
       gameOver = true;
       render();
       if (result) result.line.forEach((j) => cells[j].classList.add("win"));
-      statusEl.textContent = endMessage(result ? result.player : null);
-      recordResult(result ? result.player : null);
+      const winner = result ? result.player : null;
+      setStatus(...endStatus(winner));
+      recordResult(winner);
       return;
     }
 
     current = player === HUMAN ? AI : HUMAN;
     render();
-    statusEl.textContent = describeTurn();
+    setStatus(...turnStatus());
   }
 
   function onCellClick(i) {
     if (gameOver || board[i] !== null) return;
-    if (mode === "ai" && current === AI) return; // wait for the AI's turn
+    if (mode === "ai" && current === AI) return;
 
     place(i, current);
 
@@ -214,13 +218,10 @@
     gameOver = false;
     cells.forEach((btn) => btn.classList.remove("win"));
     render();
-    statusEl.textContent = describeTurn();
+    setStatus(...turnStatus());
   }
 
-  // -------------------------------------------------------------------------
   // Settings
-  // -------------------------------------------------------------------------
-
   function setMode(newMode) {
     mode = newMode;
     modeButtons.forEach((b) => {
@@ -243,9 +244,7 @@
     resetGame();
   }
 
-  // -------------------------------------------------------------------------
   // Event bindings and init
-  // -------------------------------------------------------------------------
   modeButtons.forEach((b) =>
     b.addEventListener("click", () => setMode(b.dataset.mode)),
   );
@@ -253,6 +252,12 @@
     b.addEventListener("click", () => setLevel(b.dataset.level)),
   );
   restartBtn.addEventListener("click", resetGame);
+
+  window.addEventListener("langchange", () => {
+    render();
+    renderStatus();
+    renderStats();
+  });
 
   setMode(mode);
   setLevel(level);

@@ -1,44 +1,61 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="home">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/static/css/bootstrap.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" id="bsCss"
+    data-ltr-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    data-rtl-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css"
+    crossorigin="anonymous" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link href="/static/css/index.css" rel="stylesheet" />
-
-  <title>Homepage | Ehsan Kian</title>
-
+  <link rel="stylesheet" href="/static/css/index.css" />
   <script>
     (function () {
-      var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      document.documentElement.dataset.theme = t;
-      document.documentElement.setAttribute("data-bs-theme", t);
+      var root = document.documentElement;
+      var theme = localStorage.getItem("theme") ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var lang = localStorage.getItem("lang") ||
+        ((navigator.language || "").indexOf("fa") === 0 ? "fa" : "en");
+      root.dataset.theme = theme;
+      root.setAttribute("data-bs-theme", theme);
+      root.lang = lang;
+      root.dir = lang === "fa" ? "rtl" : "ltr";
+      root.classList.add("i18n-pending");
+      var bs = document.getElementById("bsCss");
+      if (lang === "fa" && bs) bs.href = bs.dataset.rtlHref;
     })();
   </script>
+
+  <title data-i18n="title.home">Homepage | Ehsan Kian</title>
 </head>
 
 <body>
   <header>
-    <nav class="navbar navbar-expand-lg site-nav" aria-label="Main navigation">
+    <nav class="navbar navbar-expand-lg site-nav" data-i18n-attr="aria-label:nav.main">
       <div class="container">
         <a class="navbar-brand brand" href="index.html">
           <i class="fa-solid fa-gamepad brand-icon" aria-hidden="true"></i>
           Ehsan Kian
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
-          aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+          aria-controls="navbarNavAltMarkup" aria-expanded="false" data-i18n-attr="aria-label:nav.toggle">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
           <div class="navbar-nav ms-auto">
-            <a class="nav-link" href="index.html">Home</a>
-            <a class="nav-link" href="codm.html">Codm</a>
-            <a class="nav-link" href="index.html#games">Games</a>
-            <button type="button" class="nav-link theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <a class="nav-link" href="index.html" data-i18n="nav.home">Home</a>
+            <a class="nav-link" href="codm.html" data-i18n="nav.codm">Codm</a>
+            <a class="nav-link" href="index.html#games" data-i18n="nav.games">Games</a>
+            <button type="button" class="nav-link theme-toggle" id="themeToggle"
+              data-i18n-attr="aria-label:theme.toggle">
               <i class="fa-solid fa-moon" aria-hidden="true"></i>
             </button>
+            <button type="button" class="nav-link lang-toggle" id="langToggle"
+              data-i18n-attr="aria-label:lang.toggle">فا</button>
           </div>
         </div>
       </div>
@@ -54,25 +71,28 @@
               <i class="fa-solid fa-bolt" aria-hidden="true"></i>
               Call of Duty Mobile
             </span>
-            <h1 class="hero-title mb-3">Codm Lucky Draw</h1>
-            <p class="hero-sub mx-auto mx-lg-0">Calculate how much CP you need</p>
+            <h1 class="hero-title mb-3" data-i18n="home.title">Codm Lucky Draw</h1>
+            <p class="hero-sub mx-auto mx-lg-0" data-i18n="home.sub">Calculate how much CP you need</p>
 
             <ul class="chip-list justify-content-center justify-content-lg-start my-4">
-              <li class="chip"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Instant results</li>
-              <li class="chip"><i class="fa-solid fa-tags" aria-hidden="true"></i> Discount aware</li>
-              <li class="chip"><i class="fa-solid fa-ticket" aria-hidden="true"></i> 1 CP coupon</li>
+              <li class="chip"><i class="fa-solid fa-bolt" aria-hidden="true"></i> <span data-i18n="home.chip1">Instant
+                  results</span></li>
+              <li class="chip"><i class="fa-solid fa-tags" aria-hidden="true"></i> <span data-i18n="home.chip2">Discount
+                  aware</span></li>
+              <li class="chip"><i class="fa-solid fa-ticket" aria-hidden="true"></i> <span data-i18n="home.chip3">1 CP
+                  coupon</span></li>
             </ul>
 
             <a class="btn btn-accent btn-lg px-4 py-3" href="codm.html" role="button">
-              Open Calculator
-              <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
+              <span data-i18n="home.open">Open Calculator</span>
+              <i class="fa-solid fa-arrow-right ms-2 rtl-flip" aria-hidden="true"></i>
             </a>
           </div>
 
           <div class="col-lg-6 order-first order-lg-last">
             <div class="hero-media">
-              <img src="/static/images/codm-characters.webp" alt="Call of Duty Mobile character roster"
-                class="img-fluid">
+              <img src="/static/images/codm-characters.jpg" class="img-fluid" data-i18n-attr="alt:home.imgAlt"
+                alt="Call of Duty Mobile character roster">
             </div>
           </div>
         </div>
@@ -81,16 +101,20 @@
 
     <section id="games" class="games py-5">
       <div class="container">
-        <h2 class="section-title">Games</h2>
-        <p class="section-sub">Pick a game to play.</p>
+        <h2 class="section-title" data-i18n="home.gamesTitle">Games</h2>
+        <p class="section-sub" data-i18n="home.gamesSub">Pick a game to play.</p>
 
         <div class="row g-4">
           <div class="col-12 col-md-6 col-lg-4">
             <a class="game-card" href="tictactoe.html">
               <span class="game-icon"><i class="fa-solid fa-xmark" aria-hidden="true"></i></span>
               <span class="game-title">Tic Tac Toe</span>
-              <span class="game-desc">Play with a friend or against the computer on three difficulty levels.</span>
-              <span class="game-cta">Play <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i></span>
+              <span class="game-desc" data-i18n="home.ttt.desc">Play with a friend or against the computer on three
+                difficulty levels.</span>
+              <span class="game-cta">
+                <span data-i18n="home.play">Play</span>
+                <i class="fa-solid fa-arrow-right ms-1 rtl-flip" aria-hidden="true"></i>
+              </span>
             </a>
           </div>
         </div>
@@ -101,12 +125,18 @@
   <footer class="site-footer">
     <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
       <span>© Ehsan Kian</span>
-      <span>Codm Lucky Draw Calculator</span>
+      <span data-i18n="footer.codm">Codm Lucky Draw Calculator</span>
     </div>
   </footer>
 
-  <script src="/static/js/bootstrap.bundle.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+    integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.min.js"
+    integrity="sha384-89aa4glufciPv46aKltztWQEmk+Tu9W2RhzXr6VcnUUEub7F8+06RcL2RYLCOHUq"
+    crossorigin="anonymous"></script>
   <script src="/static/js/theme.js" defer></script>
+  <script src="/static/js/i18n.js" defer></script>
 </body>
 
 </html>

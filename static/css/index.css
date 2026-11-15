@@ -127,10 +127,6 @@ main {
   background: var(--surface);
 }
 
-[data-theme="dark"] .site-nav .navbar-toggler-icon {
-  filter: invert(1);
-}
-
 /* ---------------------------------------------------------------------------
    Buttons
 --------------------------------------------------------------------------- */
@@ -369,7 +365,46 @@ main {
   text-decoration: none;
 }
 
-.theme-toggle {
+/* ---- Language / RTL ---- */
+html.i18n-pending body {
+  visibility: hidden;
+}
+html[lang="fa"] {
+  --font: "Vazirmatn", system-ui, sans-serif;
+}
+html[dir="rtl"] .rtl-flip {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+html[dir="rtl"] .calc-card .form-select {
+  padding-right: 0.9rem;
+  padding-left: 2.5rem;
+}
+
+.theme-toggle,
+.lang-toggle {
   background: none;
   border: 0;
+  font-weight: 700;
+}
+
+html[lang="fa"] {
+  --font: "Vazirmatn", system-ui, sans-serif;
+}
+
+html[lang="fa"] .eyebrow,
+html[lang="fa"] .form-label,
+html[lang="fa"] .stat-label,
+html[lang="fa"] .ttt-label,
+html[lang="fa"] .ttt-stat-label,
+html[lang="fa"] .game-cta,
+html[lang="fa"] .pill {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+html[lang="fa"] .hero-title,
+html[lang="fa"] .calc-title,
+html[lang="fa"] .ttt-title {
+  line-height: 1.4;
 }

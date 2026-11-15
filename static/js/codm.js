@@ -1,15 +1,10 @@
 /**
  * Lucky Draw CP Calculator
- * ------------------------
- * Calculates the CP (currency) cost of pulling a "Lucky Draw" a certain
- * number of times, factoring in per-draw discounts and an optional
- * "1 CP coupon" for the very first pull.
+ * Calculates the CP cost of a Lucky Draw, with per-draw discounts and an
+ * optional "1 CP coupon" for the first pull. Numbers are localized via window.i18n.
  */
 
-// ---------------------------------------------------------------------------
-// Pricing data
-// ---------------------------------------------------------------------------
-// Shape: drawCost[drawType][firstDrawPrice] => cumulative cost per pull index.
+// Shape: DRAW_COST[drawType][firstDrawPrice] => cumulative cost per pull index.
 // A `null` table means that combination is not offered for that draw type.
 const DRAW_COST = {
   1: {
@@ -44,14 +39,14 @@ const DRAW_COST = {
   },
 };
 
-// Draw types that never offer a discount, and therefore lock the discount
-// select to 0% and hide the "1 CP coupon" option.
+// Draw types that never offer a discount: lock the discount select to 0%
+// and hide the "1 CP coupon" option.
 const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
 
 (() => {
-  // -------------------------------------------------------------------------
+  const { fmt } = window.i18n;
+
   // DOM references
-  // -------------------------------------------------------------------------
   const drawSelect = document.getElementById("draw");
   const priceSelect = document.getElementById("price");
   const discountSelect = document.getElementById("discount");
@@ -71,30 +66,34 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
   const numberOfSpinsEl = document.getElementById("numberOfSpins");
   const remainingCpEl = document.getElementById("remainingCP");
 
-  // Tracks whether "Calculate" has been run at least once, so later changes
-  // (price, discount, coupon) can live-refresh the result without a re-click.
+  // Becomes true after the first "Calculate", so later changes live-refresh.
   let hasCalculated = false;
+  // Last computed summary, kept so it can be re-rendered on language change.
+  let stats = { cp: 0, spins: 0, remaining: 0 };
 
-  // -------------------------------------------------------------------------
-  // Helpers
-  // -------------------------------------------------------------------------
-
-  /** Applies a percentage discount to a cost and truncates to a whole number. */
+  /** Applies a percentage discount and truncates to a whole number. */
   const applyDiscount = (cost, discountPercent) =>
     parseInt((cost * (100 - discountPercent)) / 100, 10);
 
-  /** Toggles a Bootstrap validation class on/off based on a condition. */
+  /** Toggles Bootstrap's is-invalid class. */
   const setInvalid = (el, isInvalid) =>
     el.classList.toggle("is-invalid", isInvalid);
 
-  // -------------------------------------------------------------------------
-  // Core behaviour
-  // -------------------------------------------------------------------------
+  /** Writes the summary numbers using the current language's digits. */
+  function paintStats() {
+    userCpEl.textContent = fmt(stats.cp);
+    numberOfSpinsEl.textContent = fmt(stats.spins);
+    remainingCpEl.textContent = fmt(stats.remaining);
+  }
 
-  /**
-   * Rebuilds the "First draw price" options whenever the Draw type changes,
-   * and toggles discount/coupon availability accordingly.
-   */
+  /** Re-labels price options (their values are numbers, labels are localized). */
+  function refreshPriceOptions() {
+    [...priceSelect.options].forEach((opt) => {
+      if (opt.value !== "0") opt.textContent = fmt(opt.value);
+    });
+  }
+
+  /** Rebuilds price options when the Draw type changes. */
   function handleDrawChange() {
     const selectedDraw = drawSelect.value;
 
@@ -102,7 +101,7 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
     totalEl.textContent = "";
     priceSelect.innerHTML = "";
 
-    // Remove the initial "Choose..." placeholder once a real draw is picked.
+    // Remove the "Choose..." placeholder once a real draw is picked.
     if (drawSelect.firstElementChild.value === "0") {
       drawSelect.removeChild(drawSelect.firstElementChild);
     }
@@ -119,11 +118,10 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
 
     if (selectedDraw === "0") return;
 
-    // Populate the price dropdown with every entry price for this draw type.
     Object.keys(DRAW_COST[selectedDraw]).forEach((cost, index) => {
       const option = document.createElement("option");
       option.value = cost;
-      option.textContent = cost;
+      option.textContent = fmt(cost);
       option.id = `opt${cost}`;
       option.disabled = DRAW_COST[selectedDraw][cost] == null;
       option.selected = index === 0;
@@ -131,24 +129,18 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
     });
 
     renderCostBreakdown();
-
     if (hasCalculated) calculateSpins();
   }
 
-  /**
-   * Renders the per-pull cost breakdown ("Cost: 20 - 50 - 90...") and the
-   * running total for the currently selected draw/price/discount/coupon.
-   */
+  /** Renders the per-pull costs and the total for the current selection. */
   function renderCostBreakdown() {
     const selectedDraw = drawSelect.value;
-    if (selectedDraw === "0") return 0;
+    if (selectedDraw === "0") return;
 
     const drawPrice = DRAW_COST[selectedDraw][priceSelect.value];
     const discountPercent = discountSelect.value || 0;
 
     resultEl.textContent = "";
-    totalEl.textContent = "";
-
     let sum = 0;
 
     drawPrice.forEach((cost, index) => {
@@ -160,23 +152,17 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
 
       sum += displayCost;
       span.id = `cost-${index}`;
-      span.dataset.pull = index + 1;
-      span.textContent = displayCost;
+      span.dataset.pull = fmt(index + 1);
+      span.textContent = fmt(displayCost);
       resultEl.appendChild(span);
     });
 
-    const totalSpan = document.createElement("span");
-    totalSpan.textContent = sum;
-    totalEl.appendChild(totalSpan);
+    totalEl.textContent = fmt(sum);
 
     if (hasCalculated) calculateSpins();
   }
 
-  /**
-   * Validates the three required inputs (CP amount, draw type, price),
-   * flagging any invalid fields with Bootstrap's `is-invalid` class.
-   * Returns true only if every field is valid.
-   */
+  /** Validates CP, draw and price; flags invalid fields. */
   function isFormValid() {
     const cpIsInvalid = Number(inputCP.value) <= 0;
     const drawIsInvalid = drawSelect.value === "0";
@@ -189,26 +175,20 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
     return !(cpIsInvalid || drawIsInvalid || priceIsInvalid);
   }
 
-  /**
-   * Works out how many times the user can spin with their available CP,
-   * spending it pull-by-pull (each pull costs more than the last) and
-   * highlighting the affordable pulls in the cost breakdown.
-   */
+  /** Works out how many pulls the CP covers and highlights the affordable ones. */
   function calculateSpins() {
     if (!isFormValid()) return;
 
     const drawPrice = DRAW_COST[drawSelect.value][priceSelect.value];
     const discountPercent = discountSelect.value;
-    let remainingCp = Number(inputCP.value);
+    const startCp = Number(inputCP.value);
+    let remainingCp = startCp;
     let spinIndex = 0;
 
-    // The first pull costs a flat 1 CP if the coupon is applied, otherwise
-    // it's the normal discounted price.
+    // The first pull costs a flat 1 CP with the coupon, otherwise the discounted price.
     let spinPrice = oneCpCheckbox.checked
       ? 1
       : applyDiscount(drawPrice[spinIndex], discountPercent);
-
-    userCpEl.textContent = remainingCp;
 
     while (remainingCp >= spinPrice) {
       remainingCp -= spinPrice;
@@ -216,10 +196,9 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
       spinPrice = applyDiscount(drawPrice[spinIndex], discountPercent);
     }
 
-    numberOfSpinsEl.textContent = spinIndex;
-    remainingCpEl.textContent = remainingCp;
+    stats = { cp: startCp, spins: spinIndex, remaining: remainingCp };
+    paintStats();
 
-    // Reset then re-apply the "affordable pull" highlight.
     drawPrice.forEach((_, i) =>
       document.getElementById(`cost-${i}`).classList.remove("red"),
     );
@@ -230,30 +209,35 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
     hasCalculated = true;
   }
 
-  /** Re-renders the breakdown when the "1 CP coupon" checkbox is toggled. */
+  /** Re-renders the breakdown when the coupon checkbox changes. */
   function handleOneCpToggle() {
     renderCostBreakdown();
     if (hasCalculated) calculateSpins();
   }
 
-  /** Resets the calculator back to its initial (no CP entered) state. */
+  /** Resets the calculator to its initial state. */
   function resetCalculator() {
     hasCalculated = false;
-    userCpEl.textContent = "0";
-    numberOfSpinsEl.textContent = "0";
-    remainingCpEl.textContent = "0";
+    stats = { cp: 0, spins: 0, remaining: 0 };
+    paintStats();
     inputCP.value = "";
     setInvalid(inputCP, false);
     renderCostBreakdown();
   }
 
-  // -------------------------------------------------------------------------
   // Event bindings
-  // -------------------------------------------------------------------------
   drawSelect.addEventListener("change", handleDrawChange);
   priceSelect.addEventListener("change", renderCostBreakdown);
   discountSelect.addEventListener("change", renderCostBreakdown);
   calculateBtn.addEventListener("click", calculateSpins);
   oneCpCheckbox.addEventListener("change", handleOneCpToggle);
   clearBtn.addEventListener("click", resetCalculator);
+
+  window.addEventListener("langchange", () => {
+    refreshPriceOptions();
+    renderCostBreakdown();
+    paintStats();
+  });
+
+  paintStats();
 })();
