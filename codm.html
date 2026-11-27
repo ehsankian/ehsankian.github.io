@@ -68,120 +68,141 @@
         <div class="container py-4 py-lg-5">
             <section class="calc-card" aria-labelledby="luckyDrawHeading">
                 <div class="calc-header">
-                    <div>
-                        <p class="eyebrow">Call of Duty Mobile</p>
-                        <h1 id="luckyDrawHeading" class="calc-title" data-i18n="codm.title">Lucky Draw</h1>
-                    </div>
-                    <i class="fa-solid fa-calculator header-icon" aria-hidden="true"></i>
+                    <p class="eyebrow">Call of Duty Mobile</p>
+                    <h1 id="luckyDrawHeading" class="calc-title" data-i18n="codm.title">Lucky Draw</h1>
                 </div>
 
-                <form novalidate>
-                    <!-- Draw settings -->
-                    <div class="row g-3">
-                        <div class="col-12 col-md-5">
-                            <label for="draw" class="form-label" data-i18n="codm.draw">Draw</label>
-                            <select id="draw" class="form-select">
-                                <option value="0" selected data-i18n="common.choose">Choose...</option>
-                                <option value="1" data-i18n="codm.opt1">Mythic Character</option>
-                                <option value="2" data-i18n="codm.opt2">Mythic Gun</option>
-                                <option value="3" data-i18n="codm.opt3">Legendary Character</option>
-                                <option value="4" data-i18n="codm.opt4">Legendary Gun (Reactive)</option>
-                                <option value="5" data-i18n="codm.opt5">Legendary Gun (Non-reactive)</option>
-                                <option value="6" data-i18n="codm.opt6">Legendary Gun (7 Draws)</option>
-                            </select>
-                            <div class="invalid-feedback" data-i18n="codm.errDraw">Please select a valid Draw.</div>
-                        </div>
-
-                        <div class="col-12 col-md-4">
-                            <label for="price" class="form-label" data-i18n="codm.price">First draw price</label>
-                            <select id="price" class="form-select">
-                                <option value="0" selected data-i18n="common.choose">Choose...</option>
-                            </select>
-                            <div class="invalid-feedback" data-i18n="codm.errPrice">Please select a first draw price.
-                            </div>
-                        </div>
-
-                        <div class="col-12 col-md-3">
-                            <label for="discount" class="form-label" data-i18n="codm.discount">Discount</label>
-                            <select id="discount" class="form-select">
-                                <option value="0" id="zeroDiscount">0%</option>
-                                <option value="10">10%</option>
-                                <option value="15">15%</option>
-                                <option value="20">20%</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <hr class="my-4">
-
-                    <!-- Calculator panels -->
+                <form id="calcForm" novalidate>
                     <div class="row g-4">
-                        <div class="col-12 col-md-6 col-lg-4">
+
+                        <!-- Left: everything the user enters, top to bottom -->
+                        <div class="col-12 col-lg-5">
                             <div class="panel h-100">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label for="draw" class="form-label" data-i18n="codm.draw">Draw</label>
+                                        <select id="draw" class="form-select" autocomplete="off">
+                                            <option value="0" selected data-i18n="common.choose">Choose...</option>
+                                            <option value="1" data-i18n="codm.opt1">Mythic Character</option>
+                                            <option value="2" data-i18n="codm.opt2">Mythic Gun</option>
+                                            <option value="3" data-i18n="codm.opt3">Legendary Character</option>
+                                            <option value="4" data-i18n="codm.opt4">Legendary Gun (Reactive)</option>
+                                            <option value="5" data-i18n="codm.opt5">Legendary Gun (Non-reactive)
+                                            </option>
+                                            <option value="6" data-i18n="codm.opt6">Legendary Gun (7 Draws)</option>
+                                        </select>
+                                        <div class="invalid-feedback" data-i18n="codm.errDraw">Please select a valid
+                                            Draw.</div>
+                                    </div>
+
+                                    <div class="col-6">
+                                        <label for="price" class="form-label" data-i18n="codm.price">First draw
+                                            price</label>
+                                        <select id="price" class="form-select" autocomplete="off">
+                                            <option value="0" selected data-i18n="common.choose">Choose...</option>
+                                        </select>
+                                        <div class="invalid-feedback" data-i18n="codm.errPrice">Please select a first
+                                            draw price.</div>
+                                    </div>
+
+                                    <div class="col-6">
+                                        <label for="discount" class="form-label"
+                                            data-i18n="codm.discount">Discount</label>
+                                        <select id="discount" class="form-select" autocomplete="off">
+                                            <option value="0" id="zeroDiscount">0%</option>
+                                            <option value="10">10%</option>
+                                            <option value="15">15%</option>
+                                            <option value="20">20%</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <hr class="panel-divider">
+
                                 <label for="inputCP" class="form-label" data-i18n="codm.cp">Your CP</label>
                                 <div class="input-group mb-3">
                                     <span class="input-group-text">
                                         <i class="fa-solid fa-coins" aria-hidden="true"></i>
                                     </span>
                                     <input type="number" class="form-control" name="cp" id="inputCP"
-                                        aria-describedby="inputCPUnit" min="0" placeholder="0">
+                                        aria-describedby="inputCPUnit" min="0" inputmode="numeric" placeholder="0"
+                                        autocomplete="off">
                                     <span class="input-group-text" id="inputCPUnit">CP</span>
                                     <div class="invalid-feedback" data-i18n="codm.errCp">CP &gt; 0</div>
                                 </div>
 
-                                <div class="d-flex gap-2">
-                                    <button type="button" class="btn btn-accent flex-fill" id="calculate"
-                                        data-i18n="codm.calculate">Calculate</button>
-                                    <button type="button" class="btn btn-ghost flex-fill" id="clear"
-                                        data-i18n="codm.clear">Clear</button>
+                                <label for="doneSpins" class="form-label" data-i18n="codm.done">Spins already
+                                    done</label>
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <input type="range" class="form-range flex-fill" id="doneSpins" min="0" max="0"
+                                        value="0" disabled>
+                                    <output class="done-value" id="doneSpinsValue" for="doneSpins">0</output>
                                 </div>
 
                                 <div class="coupon d-none" id="onecpdiv">
-                                    <div class="form-check d-flex align-items-center gap-2 ps-0 m-0">
-                                        <input class="form-check-input m-0" type="checkbox" name="upgrade" id="onecp">
+                                    <div class="form-check form-switch d-flex align-items-center gap-2 ps-0 m-0">
+                                        <input class="form-check-input m-0" type="checkbox" role="switch" name="upgrade"
+                                            id="onecp">
                                         <label class="form-check-label" for="onecp">
                                             <i class="fa-solid fa-ticket me-1" aria-hidden="true"></i><span
                                                 data-i18n="codm.coupon">Using 1 CP coupon</span>
                                         </label>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
 
-                        <div class="col-12 col-md-6 col-lg-4">
-                            <div class="panel h-100">
-                                <h2 class="panel-title">
-                                    <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
-                                    <span data-i18n="codm.costTitle">Cost per pull</span>
-                                </h2>
-                                <div id="result" aria-live="polite" data-i18n-attr="data-empty:codm.empty"></div>
-                                <div class="total">
-                                    <span data-i18n="codm.total">Total</span>
-                                    <strong id="total"></strong>
+                                <div class="actions">
+                                    <button type="submit" class="btn btn-accent btn-lg" id="calculate"
+                                        data-i18n="codm.calculate">Calculate</button>
+                                    <button type="button" class="btn btn-ghost btn-lg" id="clear"
+                                        data-i18n="codm.clear">Clear</button>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-12 col-lg-4">
-                            <div class="panel h-100">
-                                <h2 class="panel-title">
-                                    <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
-                                    <span data-i18n="codm.summary">Summary</span>
-                                </h2>
+                        <!-- Right: the answer first, then the breakdown -->
+                        <div class="col-12 col-lg-7">
+                            <div class="panel results h-100" id="results">
+                                <div class="hero-stat" aria-live="polite">
+                                    <span class="hero-label" data-i18n="codm.statSpins">Spins</span>
+                                    <span class="hero-value" id="numberOfSpins">–</span>
+                                    <p class="hero-note" id="spinsNote"></p>
+                                    <div class="bar" aria-hidden="true"><span id="spinsBar"></span></div>
+                                </div>
+
                                 <div class="stats" aria-live="polite">
                                     <div class="stat">
-                                        <span class="stat-label" data-i18n="codm.statCp">Your CP</span>
-                                        <span class="stat-value" id="userCP">0</span>
-                                    </div>
-                                    <div class="stat stat-highlight">
-                                        <span class="stat-label" data-i18n="codm.statSpins">Spins</span>
-                                        <span class="stat-value" id="numberOfSpins">0</span>
+                                        <span class="stat-label" data-i18n="codm.statRemain">Remaining CP</span>
+                                        <span class="stat-value" id="remainingCP">–</span>
                                     </div>
                                     <div class="stat">
-                                        <span class="stat-label" data-i18n="codm.statRemain">Remaining CP</span>
-                                        <span class="stat-value" id="remainingCP">0</span>
+                                        <span class="stat-label" data-i18n="codm.statNext">CP to next spin</span>
+                                        <span class="stat-value" id="nextSpinMissing">–</span>
+                                    </div>
+                                    <div class="stat">
+                                        <span class="stat-label" data-i18n="codm.statComplete">CP to finish wheel</span>
+                                        <span class="stat-value" id="completeMissing">–</span>
                                     </div>
                                 </div>
+
+                                <hr class="panel-divider">
+
+                                <div class="section-head">
+                                    <h2 class="panel-title">
+                                        <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
+                                        <span data-i18n="codm.costTitle">Cost per pull</span>
+                                    </h2>
+                                    <p class="total">
+                                        <span data-i18n="codm.total">Total</span>
+                                        <strong id="total"></strong>
+                                    </p>
+                                </div>
+                                <div id="result" data-i18n-attr="data-empty:codm.empty"></div>
+                                <p class="legend">
+                                    <span class="legend-item"><i class="swatch swatch-afford"></i><span
+                                            data-i18n="codm.legendAfford">Affordable</span></span>
+                                    <span class="legend-item"><i class="swatch swatch-next"></i><span
+                                            data-i18n="codm.legendNext">Next</span></span>
+                                </p>
                             </div>
                         </div>
                     </div>

@@ -22,7 +22,14 @@
   "codm.total": "Total",
   "codm.summary": "Summary",
   "codm.statCp": "Your CP",
-  "codm.statSpins": "Spins",
+  "codm.statSpins": "Spins you can afford",
   "codm.statRemain": "Remaining CP",
-  "codm.upgrade": "Upgrade"
+  "codm.upgrade": "Upgrade",
+  "codm.done": "Spins already done",
+  "codm.statNext": "CP to next spin",
+  "codm.statComplete": "CP to finish wheel",
+  "codm.spinsOf": "of {total} pulls ahead",
+  "codm.resultEmpty": "Enter your CP and press Calculate.",
+  "codm.legendAfford": "Affordable",
+  "codm.legendNext": "Next to save for"
 }

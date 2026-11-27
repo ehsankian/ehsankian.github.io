@@ -22,7 +22,14 @@
   "codm.total": "جمع کل",
   "codm.summary": "خلاصه",
   "codm.statCp": "CP شما",
-  "codm.statSpins": "تعداد دور",
+  "codm.statSpins": "دورهای قابل خرید",
   "codm.statRemain": "CP باقی‌مانده",
-  "codm.upgrade": "ارتقا"
+  "codm.upgrade": "ارتقا",
+  "codm.done": "تعداد دورهای انجام‌شده",
+  "codm.statNext": "CP تا دور بعدی",
+  "codm.statComplete": "CP تا تکمیل گردونه",
+  "codm.spinsOf": "از {total} دور باقی‌مانده",
+  "codm.resultEmpty": "CP خود را وارد کنید و محاسبه را بزنید.",
+  "codm.legendAfford": "قابل خرید",
+  "codm.legendNext": "دور بعدی برای پس‌انداز"
 }

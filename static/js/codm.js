@@ -44,15 +44,17 @@ const DRAW_COST = {
 const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
 
 (() => {
-  const { fmt } = window.i18n;
+  const { t, fmt } = window.i18n;
 
   // DOM references
+  const formEl = document.getElementById("calcForm");
+  const resultsEl = document.getElementById("results");
+
   const drawSelect = document.getElementById("draw");
   const priceSelect = document.getElementById("price");
   const discountSelect = document.getElementById("discount");
   const zeroDiscountOption = document.getElementById("zeroDiscount");
 
-  const calculateBtn = document.getElementById("calculate");
   const clearBtn = document.getElementById("clear");
 
   const resultEl = document.getElementById("result");
@@ -62,28 +64,62 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
   const oneCpCheckbox = document.getElementById("onecp");
   const oneCpWrapper = document.getElementById("onecpdiv");
 
-  const userCpEl = document.getElementById("userCP");
+  const doneEl = document.getElementById("doneSpins");
+  const doneValueEl = document.getElementById("doneSpinsValue");
+
   const numberOfSpinsEl = document.getElementById("numberOfSpins");
+  const spinsNoteEl = document.getElementById("spinsNote");
+  const spinsBarEl = document.getElementById("spinsBar");
   const remainingCpEl = document.getElementById("remainingCP");
+  const nextMissingEl = document.getElementById("nextSpinMissing");
+  const completeMissingEl = document.getElementById("completeMissing");
+
+  const EMPTY_STATS = {
+    spins: 0,
+    total: 0, // pulls still ahead of the user (wheel size minus done)
+    remaining: 0,
+    nextMissing: 0,
+    completeMissing: 0,
+  };
+
+  const mobileMq = window.matchMedia("(max-width: 991.98px)");
+  const reduceMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   // Becomes true after the first "Calculate", so later changes live-refresh.
   let hasCalculated = false;
   // Last computed summary, kept so it can be re-rendered on language change.
-  let stats = { cp: 0, spins: 0, remaining: 0 };
+  let stats = { ...EMPTY_STATS };
 
   /** Applies a percentage discount and truncates to a whole number. */
   const applyDiscount = (cost, discountPercent) =>
     parseInt((cost * (100 - discountPercent)) / 100, 10);
 
+  /** The 1 CP coupon only applies while no pull has been done yet. */
+  const isCouponActive = (done) => oneCpCheckbox.checked && done === 0;
+
+  /** Cost of pull i (index-based). The coupon replaces only the very first pull. */
+  const pullCost = (drawPrice, i, discountPercent, useCoupon) =>
+    useCoupon && i === 0 ? 1 : applyDiscount(drawPrice[i], discountPercent);
+
   /** Toggles Bootstrap's is-invalid class. */
   const setInvalid = (el, isInvalid) =>
     el.classList.toggle("is-invalid", isInvalid);
 
-  /** Writes the summary numbers using the current language's digits. */
+  /** Writes the summary using the current language's digits ("–" until calculated). */
   function paintStats() {
-    userCpEl.textContent = fmt(stats.cp);
-    numberOfSpinsEl.textContent = fmt(stats.spins);
-    remainingCpEl.textContent = fmt(stats.remaining);
+    const show = (n) => (hasCalculated ? fmt(n) : "–");
+
+    numberOfSpinsEl.textContent = show(stats.spins);
+    remainingCpEl.textContent = show(stats.remaining);
+    nextMissingEl.textContent = show(stats.nextMissing);
+    completeMissingEl.textContent = show(stats.completeMissing);
+
+    spinsNoteEl.textContent = hasCalculated
+      ? t("codm.spinsOf", { total: fmt(stats.total) })
+      : t("codm.resultEmpty");
+
+    const share = hasCalculated && stats.total ? stats.spins / stats.total : 0;
+    spinsBarEl.style.width = `${share * 100}%`;
   }
 
   /** Re-labels price options (their values are numbers, labels are localized). */
@@ -93,7 +129,7 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
     });
   }
 
-  /** Rebuilds price options when the Draw type changes. */
+  /** Rebuilds price options and the done-spins range when the Draw type changes. */
   function handleDrawChange() {
     const selectedDraw = drawSelect.value;
 
@@ -105,6 +141,16 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
     if (drawSelect.firstElementChild.value === "0") {
       drawSelect.removeChild(drawSelect.firstElementChild);
     }
+
+    // The done-spins range goes from 0 to (pull count - 1).
+    const pullCount =
+      selectedDraw === "0"
+        ? 0
+        : Object.values(DRAW_COST[selectedDraw])[0].length;
+    doneEl.max = Math.max(pullCount - 1, 0);
+    doneEl.value = 0;
+    doneEl.disabled = pullCount === 0;
+    doneValueEl.textContent = fmt(0);
 
     if (NO_DISCOUNT_DRAWS.includes(selectedDraw)) {
       discountSelect.disabled = true;
@@ -129,33 +175,34 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
     });
 
     renderCostBreakdown();
-    if (hasCalculated) calculateSpins();
   }
 
-  /** Renders the per-pull costs and the total for the current selection. */
+  /** Renders the costs of the pulls still ahead and their total. */
   function renderCostBreakdown() {
     const selectedDraw = drawSelect.value;
     if (selectedDraw === "0") return;
 
     const drawPrice = DRAW_COST[selectedDraw][priceSelect.value];
+    if (!drawPrice) return;
+
     const discountPercent = discountSelect.value || 0;
+    const done = Number(doneEl.value);
+    const useCoupon = isCouponActive(done);
 
     resultEl.textContent = "";
     let sum = 0;
 
-    drawPrice.forEach((cost, index) => {
+    // Only pulls that are still ahead; numbering continues from the done count.
+    for (let i = done; i < drawPrice.length; i += 1) {
+      const cost = pullCost(drawPrice, i, discountPercent, useCoupon);
       const span = document.createElement("span");
-      const isFirstPullWithCoupon = oneCpCheckbox.checked && index === 0;
-      const displayCost = isFirstPullWithCoupon
-        ? 1
-        : applyDiscount(cost, discountPercent);
 
-      sum += displayCost;
-      span.id = `cost-${index}`;
-      span.dataset.pull = fmt(index + 1);
-      span.textContent = fmt(displayCost);
+      sum += cost;
+      span.id = `cost-${i}`;
+      span.dataset.pull = fmt(i + 1);
+      span.textContent = fmt(cost);
       resultEl.appendChild(span);
-    });
+    }
 
     totalEl.textContent = fmt(sum);
 
@@ -175,69 +222,118 @@ const NO_DISCOUNT_DRAWS = ["0", "1", "2", "3"];
     return !(cpIsInvalid || drawIsInvalid || priceIsInvalid);
   }
 
-  /** Works out how many pulls the CP covers and highlights the affordable ones. */
+  /**
+   * Works out the new pulls the CP covers and the two "CP missing" figures.
+   * Returns false when the form is invalid.
+   */
   function calculateSpins() {
-    if (!isFormValid()) return;
+    if (!isFormValid()) return false;
 
     const drawPrice = DRAW_COST[drawSelect.value][priceSelect.value];
     const discountPercent = discountSelect.value;
+    const done = Number(doneEl.value);
+    const useCoupon = isCouponActive(done);
     const startCp = Number(inputCP.value);
+    const cost = (i) => pullCost(drawPrice, i, discountPercent, useCoupon);
+
     let remainingCp = startCp;
-    let spinIndex = 0;
+    let spinIndex = done;
 
-    // The first pull costs a flat 1 CP with the coupon, otherwise the discounted price.
-    let spinPrice = oneCpCheckbox.checked
-      ? 1
-      : applyDiscount(drawPrice[spinIndex], discountPercent);
-
-    while (remainingCp >= spinPrice) {
-      remainingCp -= spinPrice;
+    // Buy pulls in order while the CP covers them.
+    while (spinIndex < drawPrice.length && remainingCp >= cost(spinIndex)) {
+      remainingCp -= cost(spinIndex);
       spinIndex += 1;
-      spinPrice = applyDiscount(drawPrice[spinIndex], discountPercent);
     }
 
-    stats = { cp: startCp, spins: spinIndex, remaining: remainingCp };
-    paintStats();
+    // CP short for the next pull (0 if nothing is left to pull).
+    const nextMissing =
+      spinIndex < drawPrice.length
+        ? Math.max(0, cost(spinIndex) - remainingCp)
+        : 0;
 
-    drawPrice.forEach((_, i) =>
-      document.getElementById(`cost-${i}`).classList.remove("red"),
-    );
-    for (let i = 0; i < spinIndex; i += 1) {
-      document.getElementById(`cost-${i}`).classList.add("red");
+    // CP short for completing the wheel: all remaining pulls minus what is left.
+    let remainingTotal = 0;
+    for (let i = spinIndex; i < drawPrice.length; i += 1) {
+      remainingTotal += cost(i);
     }
+    const completeMissing = Math.max(0, remainingTotal - remainingCp);
 
     hasCalculated = true;
+    stats = {
+      spins: spinIndex - done,
+      total: drawPrice.length - done,
+      remaining: remainingCp,
+      nextMissing,
+      completeMissing,
+    };
+    paintStats();
+
+    // Mark affordable pulls, and the next one to save for.
+    for (let i = done; i < drawPrice.length; i += 1) {
+      const pill = document.getElementById(`cost-${i}`);
+      if (!pill) continue;
+      pill.classList.toggle("affordable", i < spinIndex);
+      pill.classList.toggle("next", i === spinIndex);
+    }
+
+    return true;
   }
 
-  /** Re-renders the breakdown when the coupon checkbox changes. */
-  function handleOneCpToggle() {
+  /** Form submit (button click or Enter): calculate, then show the answer on small screens. */
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!calculateSpins() || !mobileMq.matches) return;
+
+    resultsEl.scrollIntoView({
+      behavior: reduceMotionMq.matches ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+
+  /** Updates the range label and re-renders while the slider moves. */
+  function handleDoneChange() {
+    doneValueEl.textContent = fmt(doneEl.value);
     renderCostBreakdown();
-    if (hasCalculated) calculateSpins();
   }
 
   /** Resets the calculator to its initial state. */
   function resetCalculator() {
     hasCalculated = false;
-    stats = { cp: 0, spins: 0, remaining: 0 };
+    stats = { ...EMPTY_STATS };
     paintStats();
     inputCP.value = "";
     setInvalid(inputCP, false);
+    setInvalid(drawSelect, false);
+    setInvalid(priceSelect, false);
+    doneEl.value = 0;
+    doneValueEl.textContent = fmt(0);
     renderCostBreakdown();
   }
 
   // Event bindings
-  drawSelect.addEventListener("change", handleDrawChange);
+  formEl.addEventListener("submit", handleSubmit);
+  drawSelect.addEventListener("change", () => {
+    handleDrawChange();
+    if (hasCalculated) calculateSpins();
+  });
   priceSelect.addEventListener("change", renderCostBreakdown);
   discountSelect.addEventListener("change", renderCostBreakdown);
-  calculateBtn.addEventListener("click", calculateSpins);
-  oneCpCheckbox.addEventListener("change", handleOneCpToggle);
+  oneCpCheckbox.addEventListener("change", renderCostBreakdown);
+  doneEl.addEventListener("input", handleDoneChange);
+  inputCP.addEventListener("input", () => {
+    if (hasCalculated) calculateSpins();
+  });
   clearBtn.addEventListener("click", resetCalculator);
 
   window.addEventListener("langchange", () => {
     refreshPriceOptions();
+    doneValueEl.textContent = fmt(doneEl.value);
     renderCostBreakdown();
     paintStats();
   });
+
+  // Browsers may restore a previous selection on reload: sync the UI with it.
+  if (drawSelect.value !== "0") handleDrawChange();
 
   paintStats();
 })();
